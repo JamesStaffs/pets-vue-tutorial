@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vue.js Front-end Tutorial</title>
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;color:#252b28;background:#f3f5f2;line-height:1.7}*{box-sizing:border-box}body{margin:0}.topbar{position:sticky;top:0;background:#173d32;color:#fff;padding:12px 22px;z-index:5}.topbar-inner{max-width:1240px;margin:auto;font-weight:700}.layout{max-width:1240px;margin:26px auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;padding:0 18px}.toc{position:sticky;top:68px;align-self:start;max-height:calc(100vh - 88px);overflow:auto;background:white;border:1px solid #dfe5df;border-radius:16px;padding:18px;font-size:14px}.toc strong{display:block;margin-bottom:10px}.toc a{display:block;color:#38584c;text-decoration:none;padding:4px}.toc a:hover{text-decoration:underline}.content{min-width:0}.hero,.chapter{background:#fff;border:1px solid #dfe5df;border-radius:18px;margin-bottom:20px;padding:28px}.hero{background:#173d32;color:white}.hero h1{font-size:2.3rem;line-height:1.2;margin:.25em 0}.hero p{color:#dbe9e2}.chapter h2{border-bottom:1px solid #e5eae5;padding-bottom:12px;color:#173d32}.chapter h3{margin-top:30px;color:#245846}.chapter a{color:#16704f}.callout{border-left:4px solid #d9a441;background:#fff8e8;padding:12px 16px;margin:18px 0}.callout.info{border-color:#4c8dca;background:#eef7ff}pre{overflow:auto;background:#1e2522;color:#e8f2ec;border-radius:12px;padding:16px;font-size:13px;line-height:1.55}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.inline{background:#eef1ee;padding:2px 5px;border-radius:4px}.checkpoint{border-left:4px solid #458b60;background:#eff8f0;padding:14px 18px;margin-top:24px}.muted{color:#69736d}li{margin:5px 0}@media(max-width:850px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.hero,.chapter{padding:22px}}
+  </style>
+</head>
+<body>
+  <div class="topbar"><div class="topbar-inner">Vue.js Front-end Tutorial</div></div>
+  <div class="layout">
+    <nav class="toc"><strong>Table of Contents</strong>
+      <a href="#intro">Introduction</a><a href="#chapter-1">1: Hello World Vue project</a><a href="#chapter-2">2: Components, JSX and the SPA</a><a href="#chapter-3">3: Design and Tailwind CSS</a><a href="#chapter-4">4: Connecting to the API with fetch</a><a href="#chapter-5">5: Login and registration</a><a href="#chapter-6">6: Sponsor profile</a><a href="#chapter-7">7: Viewing and managing pets</a><a href="#chapter-8">8: Zod validation errors</a><a href="#chapter-9">9: ESLint and Prettier</a><a href="#chapter-10">10: Build and deployment</a><a href="#build-along">Build-along: create the application</a><a href="#resources">Additional resources</a>
+    </nav>
+    <main class="content">
+      <header class="hero"><p>Overview &amp; Setup Guide</p><h1>Vue.js Front-end Tutorial</h1><p>Concepts: Vue 3, TypeScript, JSX, Single-File Components, Vue Router, fetch, Tailwind CSS, REST APIs, Zod validation…</p></header>
+      <section class="chapter" id="intro"><h2>Introduction</h2>
+        <p>This document will guide you through creating a front end for the PETS Rescue API using <a href="https://vuejs.org/guide/introduction.html">Vue 3</a>, TypeScript and Vite.</p>
+        <p>The scenario for the project is (of course) a pet application. It is a management system for a Pet Rescue organisation. Users can subscribe as Sponsors, allowing them to donate or 'fund' the care of a pet. This project will display pets and sponsor information. It will not handle financial transactions.</p>
+        <p>This tutorial is intended for students who have completed the PETS API tutorial and implementation. You should have the API running locally and have used Postman to check its endpoints before starting this front end.</p>
+        <p>Make sure that you understand what is happening. Copying and pasting code alone will not be sufficient for you to learn how to build front ends!</p>
+        <div class="callout"><strong>Important information (Read me first!)</strong><p>The API and front end are separate projects. The API is the source of truth for its data. Keep the shapes of the objects consistent: the API returns pets as <code class="inline">{ id, name, species, adopted }</code>, and a sponsor profile as a user with a nested <code class="inline">sponsorProfile</code>.</p></div>
+        <h3>Prerequisites</h3><ul><li>A suitable development environment such as Visual Studio Code.</li><li>Node.js and NPM installed.</li><li>Your completed <code class="inline">pets-api-26</code> project.</li><li>Basic HTML, CSS and JavaScript/TypeScript knowledge.</li></ul>
+        <p>Do not change the API project as part of this tutorial. Start the API in its own terminal with <code class="inline">npm run dev</code>; it listens on <code class="inline">http://localhost:3900</code>.</p>
+      </section>
+
+      <section class="chapter" id="chapter-1"><h2>Chapter 1: Hello World Vue project</h2>
+        <p>We will use Vue 3 with Vite. Vue is a JavaScript framework for building user interfaces. It lets us describe the interface and update it when the underlying data changes.</p>
+        <h3>Setup and installation</h3><p>Create or open the <code class="inline">pets-vue-26</code> folder in your editor. In a terminal in that folder, initialise the project using the official Vue scaffolding tool:</p>
+        <pre><code>npm create vue@latest</code></pre>
+        <p>When asked, choose TypeScript. We will use Vue Router. Do not select Pinia or a testing framework for this project. Choose ESLint and Prettier. (The completed example uses Vite directly and installs JSX and Tailwind support as well.) Enter the new project folder and install the dependencies:</p>
+        <pre><code>cd pets-vue-26
+npm install
+npm run dev</code></pre>
+        <p>Open the local URL printed by Vite. You should see the starter page. Remove the starter content and create a simple component in <code class="inline">src/App.vue</code>. A Vue Single-File Component (SFC) keeps a component's code and related presentation in one <code class="inline">.vue</code> file.</p>
+        <pre><code>&lt;script setup lang="ts"&gt;
+const message = 'Hello, Vue!'
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;main&gt;
+    &lt;h1&gt;{{ message }}&lt;/h1&gt;
+  &lt;/main&gt;
+&lt;/template&gt;</code></pre>
+        <p>The <code class="inline">script setup</code> block is the recommended concise way to write Composition API components. Values declared in it are available to the template. The double curly braces display a value as text.</p>
+        <h3>Use TypeScript and JSX</h3><p>This project uses TypeScript for the data shapes and component logic. It also uses JSX, which lets us write the markup using JavaScript expressions. Vue supports JSX through its official Vite JSX plugin. In an SFC, use a <code class="inline">&lt;script setup lang="tsx"&gt;</code> block and return JSX from a render function. The view SFCs in the companion project demonstrate this pattern.</p>
+        <div class="callout info"><strong>Learning note</strong><p>Vue's documentation usually teaches templates, and templates are a good default for most Vue components. JSX is included here because it is a project requirement. Both approaches create Vue render functions. Keep each component small and readable.</p></div>
+        <div class="checkpoint"><strong>Checkpoint 1</strong><p>Your Vite development server runs and displays a Hello World message from a Vue component written in TypeScript.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-2"><h2>Chapter 2: Components, JSX and the SPA</h2>
+        <h3>What is a component?</h3><p>A component is a reusable part of an interface. The application has a top-level <code class="inline">App.vue</code>, page components for pets, authentication and the sponsor profile, and a <code class="inline">PetForm.vue</code> component shared by creating and editing a pet. Components receive data with props and can communicate an event to their parent with emits.</p>
+        <h3>What is a Single Page Application?</h3><p>A Single Page Application (SPA) loads one HTML page, then changes the visible view in the browser as the user navigates. Vue Router maps a URL to a Vue component. For example, <code class="inline">/</code> displays the pets view, <code class="inline">/login</code> displays the login form, and <code class="inline">/profile</code> displays the signed-in sponsor's profile. Navigation does not require the browser to reload the entire page.</p>
+        <p>Create a router with Vue Router and add it to the application in <code class="inline">main.ts</code>:</p>
+        <pre><code>import { createApp } from 'vue'
+import { createRouter, createWebHistory } from 'vue-router'
+import App from './App.vue'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: PetsView },
+    { path: '/login', component: AuthView },
+    { path: '/profile', component: ProfileView },
+  ],
+})
+
+createApp(App).use(router).mount('#app')</code></pre>
+        <p>In <code class="inline">App.vue</code>, place <code class="inline">&lt;RouterView /&gt;</code> where the current page should appear, and use <code class="inline">RouterLink</code> for in-app navigation. Avoid normal links for internal routes because they cause a full page reload.</p>
+        <div class="callout"><strong>Static hosting note</strong><p>The application is a static site after it is built. The web server must direct unknown paths such as <code class="inline">/profile</code> back to <code class="inline">index.html</code>, otherwise refreshing a nested route may produce a 404. This is called a history fallback.</p></div>
+        <div class="checkpoint"><strong>Checkpoint 2</strong><p>Navigate between the pets, login and profile routes using router links. Confirm that the browser address changes without a full reload.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-3"><h2>Chapter 3: Design and Tailwind CSS</h2>
+        <h3>What is Tailwind CSS?</h3><p>Tailwind CSS is a utility-first CSS framework. Instead of writing a separate class for every component style, you compose small utility classes in the markup. For example, <code class="inline">class="rounded-xl border bg-white p-4"</code> applies a rounded corner, border, white background and padding.</p>
+        <p>Utilities provide a shared design vocabulary: spacing, colour, typography, layout, responsive breakpoints and interaction states. Tailwind scans your project for class names and generates the CSS your application uses. It does not provide pre-built components; you choose the design and combine the utilities.</p>
+        <p>Use semantic HTML first, then add utilities for visual styling. Prefer consistent spacing and colour choices, and check that controls have clear labels, focus styles and readable contrast. Responsive prefixes such as <code class="inline">md:grid-cols-2</code> apply a style at a breakpoint. A state prefix such as <code class="inline">hover:bg-emerald-800</code> applies on hover.</p>
+        <h3>Install and configure</h3><p>For Tailwind CSS 4 with Vite, install Tailwind and the Vite plugin, register the plugin in <code class="inline">vite.config.ts</code>, and import Tailwind in the main stylesheet:</p>
+        <pre><code>import tailwindcss from '@tailwindcss/vite'
+// Add tailwindcss() to the Vite plugins
+
+/* src/style.css */
+@import 'tailwindcss';</code></pre>
+        <p>The current project also defines a few small component classes such as <code class="inline">.btn-primary</code> and <code class="inline">.input</code> for repeated patterns. Avoid creating a large styling system for this simple interface.</p>
+        <p>Useful references: <a href="https://tailwindcss.com/docs">Tailwind CSS documentation</a>, <a href="https://tailwindcss.com/docs/utility-first">Utility-first fundamentals</a>, and <a href="https://tailwindcss.com/docs/responsive-design">Responsive design</a>.</p>
+        <div class="checkpoint"><strong>Checkpoint 3</strong><p>Your page uses responsive Tailwind utilities and still works on a narrow screen.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-4"><h2>Chapter 4: Connecting to the API with fetch</h2>
+        <h3>Configure the API URL</h3><p>Keep the API base URL in a Vite environment variable. Create <code class="inline">.env</code> in the front-end root:</p><pre><code>VITE_API_BASE_URL=/api</code></pre>
+        <p>Only variables prefixed with <code class="inline">VITE_</code> are exposed to browser code. Do not put secrets in this file: built front-end values can be read by anyone using the site. Keep <code class="inline">.env</code> out of Git and commit an <code class="inline">.env.example</code> file instead.</p>
+        <h3>Use the Fetch API</h3><p>Browsers include <code class="inline">fetch</code>. It makes HTTP requests and returns a Promise. We will write one small helper in <code class="inline">src/api.ts</code> so all components handle JSON, authorization and errors consistently. This project does not use Axios.</p>
+        <pre><code>const response = await fetch(`${API_BASE_URL}/pets`)
+if (!response.ok) {
+  throw new Error('The request failed')
+}
+const pets = await response.json()</code></pre>
+        <p>Notice that fetch does not reject just because the API responds with a 400 or 500 status. Check <code class="inline">response.ok</code>. When sending data, use a JSON body and set <code class="inline">Content-Type: application/json</code>. For protected routes include <code class="inline">Authorization: Bearer &lt;token&gt;</code>.</p>
+        <p>The reusable <code class="inline">apiRequest</code> helper in the companion project adds these headers when needed, parses the response, and gives a useful message when the API cannot be reached. It also handles a 204 response, which has no JSON body. During development, Vite proxies <code class="inline">/api</code> to the API on port 3900. This keeps the browser requests same-origin and avoids a local CORS problem. A production deployment needs a same-origin reverse proxy or a CORS policy on the API that allows the front-end origin.</p>
+        <h3>Reactive state and loading</h3><p>Use Vue's <code class="inline">ref</code> for values that affect what the page displays, such as a pet list, loading flag or error message. Set the data after an asynchronous request completes. Use <code class="inline">onMounted</code> to load the initial pet list when the page appears. A separate state manager is not needed for this application.</p>
+        <div class="checkpoint"><strong>Checkpoint 4</strong><p>Opening the home route fetches an array from <code class="inline">GET /pets</code>. Loading and connection errors are shown to the user.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-5"><h2>Chapter 5: Login and registration</h2>
+        <h3>Register a sponsor</h3><p>The API endpoint is <code class="inline">POST /auth/register</code>. It expects <code class="inline">name</code>, <code class="inline">email</code>, <code class="inline">password</code>, <code class="inline">city</code> and <code class="inline">newsletterSubscribed</code>. On success it returns the new user. Registration does not sign the user in, so submit a login request after registration succeeds.</p>
+        <h3>Log in and store the token</h3><p><code class="inline">POST /auth/login</code> expects email and password. On success it returns a token. Store that token in browser storage so the API helper can use it on protected requests:</p>
+        <pre><code>const result = await apiRequest&lt;{ token: string }&gt;('/auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ email, password }),
+})
+localStorage.setItem('pets-api-token', result.token)</code></pre>
+        <p>For this teaching project, the token is kept in <code class="inline">localStorage</code>. This is straightforward, but any JavaScript running on the same page can read it. Production applications need to consider the threat model and often use secure, HttpOnly cookies managed by the server. Do not treat a front-end check as authorization; the API must enforce authorization on protected endpoints.</p>
+        <h3>Show admin navigation by role</h3><p>The login response contains a signed JWT rather than a separate role field. The token payload includes the user's role, so the front end can read that claim to decide whether to display admin navigation. For example, show a Sponsors link only when the decoded role is <code class="inline">admin</code>.</p>
+        <p>Reading a role from a token in the browser is only a presentation decision. A user can edit browser state or call an API directly. Do not treat a hidden link or a Vue Router guard as security. The API must verify the token and enforce the admin role on every protected route.</p>
+        <h3>Log out</h3><p>Call <code class="inline">POST /auth/logout</code> with the bearer token. The API revokes it using its token blocklist. Then remove the token locally, clear the role displayed by the app and update the navigation. If a protected request receives a 401 status, clear the saved token and ask the user to log in again.</p>
+        <div class="checkpoint"><strong>Checkpoint 5</strong><p>Register a new sponsor, sign in and confirm that the Sponsors admin link is hidden. Sign in with an admin account and confirm that the link is displayed. Log out and confirm that the admin link disappears.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-6"><h2>Chapter 6: Sponsor profile</h2>
+        <h3>View the signed-in profile</h3><p>Request <code class="inline">GET /sponsors/me</code> with the bearer token. The response contains the user and nested sponsor profile. Display the name, email, city and newsletter preference. Redirect to the login route when there is no token or the API returns 401.</p>
+        <h3>Edit the profile</h3><p>Submit a <code class="inline">PATCH /sponsors/me</code> request with any fields to update. The API accepts <code class="inline">name</code>, <code class="inline">email</code>, <code class="inline">city</code>, and <code class="inline">newsletterSubscribed</code>. It does not accept a password change through this endpoint. Update the displayed data from the response so the interface reflects what the API saved.</p>
+        <p>Keep a copy of the original values while the form is edited. A Cancel button should restore those values. Disable the submit button while the request is in progress to avoid accidental repeated submissions.</p>
+        <div class="checkpoint"><strong>Checkpoint 6</strong><p>View your profile, change its city and newsletter preference, save, and reload the route to confirm the API persisted the changes.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-7"><h2>Chapter 7: Viewing and managing pets</h2>
+        <p>The pet API routes surfaced by the project are:</p><ul><li><code class="inline">GET /pets</code> to list pets.</li><li><code class="inline">POST /pets</code> to create a pet with name, species and adopted values.</li><li><code class="inline">PATCH /pets/:id</code> to update one or more fields.</li><li><code class="inline">DELETE /pets/:id</code> to delete a pet. The successful response is 204 No Content.</li></ul>
+        <p>The example front end uses one <code class="inline">PetForm.vue</code> for adding and editing. When creating, send the form values to POST. When editing, send the values to PATCH with the pet ID in the URL. Do not include an ID in the request body; the API supplies/uses the ID from the route.</p>
+        <p>After creating or updating a pet, refresh the list or update the matching item from the response. After a successful delete, remove the pet from the displayed array. Ask for confirmation before deleting because the action cannot be undone.</p>
+        <div class="callout info"><strong>Authorization and the teaching API</strong><p>The current API's pet routes are public and do not require a sponsor token. That means the example exposes the create, edit and delete controls publicly too. If you change route protection in your API, reflect that change in the front end and do not assume hiding a button secures an endpoint.</p></div>
+        <div class="checkpoint"><strong>Checkpoint 7</strong><p>Create a pet, edit its adoption status, delete it, and confirm each operation against both the interface and API.</p></div>
+        <h3>Admin sponsor management</h3><p>The API also has <code class="inline">GET /sponsors</code> to list sponsors and <code class="inline">DELETE /sponsors/:id</code> to delete one. These are admin operations. Add a separate <code class="inline">/admin/sponsors</code> route in Vue Router, show its navigation link only when the decoded role claim is <code class="inline">admin</code>, and guard the route so other users are redirected away.</p>
+        <p>On that page, send the bearer token with both requests. Show each sponsor's name, email, city and newsletter preference. Ask for confirmation before sending DELETE; after a successful 204 response, remove that sponsor from the displayed array.</p>
+        <div class="callout"><strong>The API is the security boundary</strong><p>A Vue navigation guard and conditional button improve the interface, but do not authorize an API request. Protect both sponsor listing and deletion on the server with authentication and an admin-role check. A sponsor who manually requests the endpoint must still be rejected by the API.</p></div>
+        <div class="checkpoint"><strong>Checkpoint 7A</strong><p>With a sponsor account, confirm that the Sponsors link and admin route are unavailable. With an admin account, list sponsors and delete a test sponsor. Check that the API rejects unauthorized direct requests too.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-8"><h2>Chapter 8: Displaying Zod validation errors</h2>
+        <h3>Read the API's error response</h3><p>The backend validates request bodies and query strings with Zod. On an invalid request, it returns HTTP 400 and a JSON object containing a message and an array of Zod issues. Depending on the controller, the issue array is named <code class="inline">errors</code> (auth and search) or <code class="inline">validation</code> (pet and sponsor updates). Each issue may contain a <code class="inline">path</code> identifying the field and a technical message.</p>
+        <p>Do not assume that every endpoint uses the same property name. The helper should look for either property, translate common field names, and show text that helps a person correct the form. Keep the raw technical response in the console only when useful for development; avoid showing a stack trace or raw JSON as the user message.</p>
+        <pre><code>const issues = body.errors ?? body.validation ?? []
+const messages = issues.map((issue) =&gt; {
+  const field = issue.path?.at(-1) ?? 'value'
+  return `${field}: ${issue.message}`
+})</code></pre>
+        <p>The companion project improves on this small example by mapping field names to labels and rephrasing common Zod messages. For example, an invalid email becomes “Enter a valid email address.” and a too-short name gets a clearer prompt. Show multiple issues together so the user can fix them in one attempt.</p>
+        <h3>Browser checks and API checks</h3><p>HTML attributes such as <code class="inline">required</code>, <code class="inline">type="email"</code> and <code class="inline">minlength</code> provide quick feedback. They do not replace API validation. Requests can be sent without the browser form, and front-end validation can be bypassed, so the API remains responsible for validating all incoming data.</p>
+        <div class="checkpoint"><strong>Checkpoint 8</strong><p>Try registering with a short password and creating a pet with a blank species. Explain which validation happens in the browser and which errors come from the API.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-9"><h2>Chapter 9: ESLint and Prettier</h2>
+        <p>ESLint reports code patterns that may be mistakes and helps keep Vue and TypeScript code consistent. Prettier formats code consistently. They have different jobs: ESLint analyses code; Prettier formats it.</p>
+        <p>The project includes an ESLint flat configuration for TypeScript and Vue, plus Prettier configured with the Tailwind class sorting plugin. Run:</p><pre><code>npm run lint
+npm run format</code></pre>
+        <p>Review formatting changes before committing. Keep the configuration small and focus on understanding reported problems rather than disabling rules until the warnings disappear.</p>
+        <div class="checkpoint"><strong>Checkpoint 9</strong><p>Run lint and format from the front-end project root and resolve any issues reported in your files.</p></div>
+      </section>
+
+      <section class="chapter" id="chapter-10"><h2>Chapter 10: Build and deployment</h2>
+        <p>During development, Vite serves the app and provides a fast reload. A production build compiles the application into static files:</p><pre><code>npm run build
+npm run preview</code></pre>
+        <p>The generated files are in <code class="inline">dist</code>. They can be hosted by a static web host. Configure the deployed API URL as a build-time environment variable and configure SPA history fallback on the host. The browser must also be allowed by the API's CORS policy to make requests from the deployed origin.</p>
+        <p>A static front end cannot hide secrets and cannot replace API authorization. Never include database credentials, JWT signing secrets or private API keys in front-end source or environment variables.</p>
+        <div class="checkpoint"><strong>Checkpoint 10</strong><p>Build the app successfully and review the generated static files. Describe the API URL and hosting settings required for deployment.</p></div>
+      </section>
+
+      <section class="chapter" id="build-along"><h2>Build-along: create the application one file at a time</h2>
+        <p>The chapters above introduce the ideas. In this section, put them together in the same order used by the example project. Create each file, understand its purpose, then run the app before moving to the next step. The code uses Vue Single-File Components (SFCs) with JSX in a <code class="inline">&lt;script setup lang="tsx"&gt;</code> block. The small template block at the end tells Vue to render the JSX function.</p>
+        <p>An SFC brings the parts of one component together: the <code class="inline">script setup</code> block contains imports, props, reactive state and functions; the <code class="inline">template</code> block connects the component to its JSX render function; an optional <code class="inline">style scoped</code> block contains CSS limited to that component. This project puts most visual rules in Tailwind utility classes and shared base rules in <code class="inline">src/style.css</code>, so its component style blocks are empty. The route table chooses a page; the page owns page data and API work; smaller components such as PetForm own reusable controls.</p>
+        <div class="callout info"><strong>Follow the data</strong><p>The Vue app does not connect directly to SQLite. A component gathers values, the API client sends an HTTP request, Express validates and processes it, and the API sends JSON back. The component then updates its reactive state so Vue can redraw the page.</p></div>
+
+        <h3>Step 1: Create the data types</h3><p>Create <code class="inline">src/types.ts</code>. These TypeScript interfaces describe the JSON objects the API sends us. Keep these aligned with the API DTOs; TypeScript does not validate a network response at runtime.</p>
+        <pre><code>export interface Pet {
+  id: number
+  name: string
+  species: string
+  adopted: boolean
+}
+
+export interface Sponsor {
+  id: number
+  name: string
+  email: string
+  role: 'sponsor' | 'admin'
+  sponsorProfile: {
+    userId: number
+    city: string
+    newsletterSubscribed: boolean
+  }
+}
+
+export interface ApiIssue {
+  path?: (string | number)[]
+  message: string
+}
+
+export interface ApiErrorBody {
+  message?: string
+  errors?: ApiIssue[]
+  validation?: ApiIssue[]
+}</code></pre>
+        <p>The sponsor data contains a nested profile. Access the city using <code class="inline">sponsor.sponsorProfile.city</code>. Notice that an API issue can have a path such as <code class="inline">['email']</code>. We use the last part of that path to make a useful field label later.</p>
+
+        <h3>Step 2: Add the API URL and development proxy</h3><p>Create <code class="inline">.env</code> in the project root. The starter Vite config proxies requests beginning with <code class="inline">/api</code> to the local Express API. That lets the browser make same-origin calls during development even though the API does not enable CORS for the Vite origin.</p>
+        <pre><code>VITE_API_BASE_URL=/api</code></pre>
+        <p>In <code class="inline">vite.config.ts</code>, use the Vue, Vue JSX and Tailwind Vite plugins and configure the proxy. Restart Vite after changing a config or environment file.</p>
+        <pre><code>server: {
+  proxy: {
+    '/api': {
+      target: 'http://localhost:3900',
+      changeOrigin: true,
+      rewrite: (path) =&gt; path.replace(/^\/api/, ''),
+    },
+  },
+}</code></pre>
+        <p>The browser requests <code class="inline">/api/pets</code>; Vite forwards it to <code class="inline">http://localhost:3900/pets</code>. A production host needs its own same-origin proxy or an API CORS policy that allows the website origin.</p>
+
+        <h3>Step 3: Build the shared API client</h3><p>Create <code class="inline">src/api.ts</code>. Putting request behavior in one module avoids repeating token headers and status checks in each page. First add the token helpers. Dispatching a small browser event lets the header update immediately after login or logout.</p>
+        <pre><code>const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
+const TOKEN_KEY = 'pets-api-token'
+
+export const getToken = () =&gt; localStorage.getItem(TOKEN_KEY)
+
+export function saveToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token)
+  window.dispatchEvent(new Event('pets-session-changed'))
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
+  window.dispatchEvent(new Event('pets-session-changed'))
+}</code></pre>
+        <p>Next add a helper for the user role. A JWT has three dot-separated parts. The role is in the payload, so decode that payload only to decide which navigation to display. This does not verify the token signature and must never be treated as authorization; Express verifies the token and role.</p>
+        <pre><code>export function getTokenRole(): 'admin' | 'sponsor' | null {
+  const token = getToken()
+  if (!token) return null
+  try {
+    const part = token.split('.')[1]
+    if (!part) return null
+    const base64 = part.replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64)) as { role?: string }
+    return payload.role === 'admin' || payload.role === 'sponsor'
+      ? payload.role
+      : null
+  } catch {
+    return null
+  }
+}</code></pre>
+        <p>Now create <code class="inline">apiRequest</code>. It accepts a URL path and normal fetch options. It adds JSON and bearer headers when needed, handles a bodyless 204 response, and throws an Error when the response status is not successful. A thrown error is caught by the calling component.</p>
+        <pre><code>export async function apiRequest&lt;T&gt;(
+  path: string,
+  options: RequestInit = {},
+): Promise&lt;T&gt; {
+  const headers = new Headers(options.headers)
+  if (options.body) headers.set('Content-Type', 'application/json')
+  const token = getToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+  })
+  if (response.status === 204) return undefined as T
+  const body = await response.json()
+  if (!response.ok) throw new Error(body.message || 'Request failed')
+  return body as T
+}</code></pre>
+        <p>This is the starting version. Improve it in Chapter 8 so it handles network errors, 401 responses and both Zod error array names.</p>
+
+        <h3>Step 4: Register routes and mount Vue</h3><p>Create one page component for each URL. Create <code class="inline">src/router.ts</code> and import those pages. Route props let one authentication component display either its login or register mode. A navigation guard checks the role before an admin page is entered.</p>
+        <pre><code>export const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', component: PetsView },
+    { path: '/login', component: AuthView, props: { mode: 'login' } },
+    { path: '/register', component: AuthView, props: { mode: 'register' } },
+    { path: '/profile', component: ProfileView },
+    {
+      path: '/admin/sponsors',
+      component: SponsorsView,
+      meta: { requiresAdmin: true },
+    },
+  ],
+})
+
+router.beforeEach((to) =&gt; {
+  if (to.meta.requiresAdmin &amp;&amp; getTokenRole() !== 'admin') {
+    return getTokenRole() ? '/' : '/login'
+  }
+})</code></pre>
+        <p>In <code class="inline">src/main.ts</code>, install the router before mounting the root component:</p>
+        <pre><code>createApp(App).use(router).mount('#app')</code></pre>
+        <p>Open <code class="inline">src/App.vue</code>. This component is the shared frame: the brand, navigation, current route view and footer. Use <code class="inline">RouterLink</code> for internal links and <code class="inline">RouterView</code> to render whichever route is active. The top-level component reads the token and role, then listens for the session event to refresh its navigation after login or logout. Put the session event handler in <code class="inline">onMounted</code> and remove it in <code class="inline">onUnmounted</code> so it is not left registered if the component is removed.</p>
+        <pre><code>const loggedIn = ref(Boolean(getToken()))
+const role = ref(getTokenRole())
+
+function syncSession() {
+  loggedIn.value = Boolean(getToken())
+  role.value = getTokenRole()
+}
+
+onMounted(() =&gt; window.addEventListener('pets-session-changed', syncSession))
+onUnmounted(() =&gt; window.removeEventListener('pets-session-changed', syncSession))</code></pre>
+        <p>In the JSX, conditionally show account links using ordinary JavaScript expressions: <code class="inline">loggedIn.value</code> controls the signed-in links; <code class="inline">role.value === 'admin'</code> controls the Sponsors link. Vue Router still checks the role on direct navigation. The API must also protect the underlying endpoint. The returned JSX is the component's view: use imported router components for navigation and render the page selected by the URL inside <code class="inline">RouterView</code>.</p>
+        <pre><code>function render() {
+  return &lt;div class="min-h-screen"&gt;
+    &lt;header&gt;
+      &lt;RouterLink to="/"&gt;PETS Rescue&lt;/RouterLink&gt;
+      &lt;nav aria-label="Main navigation"&gt;
+        &lt;RouterLink to="/"&gt;Find pets&lt;/RouterLink&gt;
+        {loggedIn.value
+          ? &lt;&gt;
+              &lt;RouterLink to="/profile"&gt;My profile&lt;/RouterLink&gt;
+              {role.value === 'admin' &amp;&amp; &lt;RouterLink to="/admin/sponsors"&gt;Sponsors&lt;/RouterLink&gt;}
+              &lt;button onClick={logout}&gt;Log out&lt;/button&gt;
+            &lt;/&gt;
+          : &lt;RouterLink to="/login"&gt;Log in&lt;/RouterLink&gt;}
+      &lt;/nav&gt;
+    &lt;/header&gt;
+    &lt;RouterView /&gt;
+    &lt;footer&gt;Give every pet a safe home.&lt;/footer&gt;
+  &lt;/div&gt;
+}</code></pre>
+
+        <h3>Step 5: Create the reusable PetForm component</h3><p>Create <code class="inline">src/components/PetForm.vue</code>. The form is used for both POST and PATCH, so it accepts an optional pet prop. When a pet is passed in, its current values fill the controls. The <code class="inline">saving</code> prop lets the parent disable the form while the request is running.</p>
+        <p>The first part of an SFC is the script: imports, props, emitted events, reactive field values and functions. <code class="inline">defineProps</code> declares data received from the parent. <code class="inline">defineEmits</code> declares messages sent back to the parent.</p>
+        <pre><code>&lt;script setup lang="tsx"&gt;
+import { ref } from 'vue'
+import type { Pet } from '../types'
+
+const props = defineProps&lt;{ pet?: Pet; saving: boolean }&gt;()
+const emit = defineEmits&lt;{
+  save: [pet: Omit&lt;Pet, 'id'&gt;]
+  cancel: []
+}&gt;()
+
+const name = ref(props.pet?.name ?? '')
+const species = ref(props.pet?.species ?? '')
+const adopted = ref(props.pet?.adopted ?? false)
+
+function submit(event: Event) {
+  event.preventDefault()
+  emit('save', {
+    name: name.value,
+    species: species.value,
+    adopted: adopted.value,
+  })
+}
+&lt;/script&gt;</code></pre>
+        <p>The JSX render function creates the visible controls. In JSX, read refs with <code class="inline">.value</code>. The input event copies the DOM value back into the ref. On submit, emit the three editable fields; the API creates and returns the numeric ID, so the form does not send one.</p>
+        <pre><code>function render() {
+  return &lt;form onSubmit={submit}&gt;
+    &lt;label&gt;Pet name
+      &lt;input required minlength="1" value={name.value}
+        onInput={(event) =&gt; name.value =
+          (event.target as HTMLInputElement).value} /&gt;
+    &lt;/label&gt;
+    &lt;label&gt;Species
+      &lt;input required minlength="1" value={species.value}
+        onInput={(event) =&gt; species.value =
+          (event.target as HTMLInputElement).value} /&gt;
+    &lt;/label&gt;
+    &lt;label&gt;
+      &lt;input type="checkbox" checked={adopted.value}
+        onChange={(event) =&gt; adopted.value =
+          (event.target as HTMLInputElement).checked} /&gt;
+      This pet has been adopted
+    &lt;/label&gt;
+    &lt;button disabled={props.saving}&gt;Save&lt;/button&gt;
+    &lt;button type="button" onClick={() =&gt; emit('cancel')}&gt;Cancel&lt;/button&gt;
+  &lt;/form&gt;
+}
+&lt;template&gt;&lt;component :is="render" /&gt;&lt;/template&gt;</code></pre>
+        <p>The final template wrapper is part of the JSX SFC pattern used here. It tells Vue to use the <code class="inline">render</code> function declared in script setup. The parent's event handlers receive <code class="inline">save</code> and <code class="inline">cancel</code>.</p>
+        <h4>How the form reads and validates user input</h4><p>Follow one field from the keyboard to the API. The user types into the HTML input. The browser raises an <code class="inline">input</code> event. The handler reads the input element's <code class="inline">value</code> and assigns it to <code class="inline">name.value</code>. Because the input's <code class="inline">value</code> attribute also comes from that ref, it is a controlled input: Vue state and the displayed value stay in sync.</p>
+        <p>HTML form validation happens in the browser before the form's submit event is delivered. Here <code class="inline">required</code> stops an empty value and <code class="inline">minlength="1"</code> rejects a zero-character value. The form's submit handler then calls <code class="inline">preventDefault()</code> to stop a full page reload. That does not disable native validation. The parent receives the form values through the emitted <code class="inline">save</code> event; the parent then builds the API request from those values.</p>
+        <p>The complete path is: <strong>user types</strong> → <strong>input event reads the DOM value</strong> → <strong>handler updates a Vue ref</strong> → <strong>submit handler emits or reads the ref values</strong> → <strong>JSON.stringify creates the request body</strong> → <strong>fetch sends the request</strong> → <strong>the component displays the response or error</strong>. A required text field containing only spaces can still pass the browser's basic check; the API trims strings and Zod rejects a blank result, which is why both layers are needed.</p>
+        <pre><code>// Input event: DOM value -&gt; Vue ref
+onInput={(event) =&gt; {
+  name.value = (event.target as HTMLInputElement).value
+}}
+
+// Submit event: Vue refs -&gt; emitted form data
+function submit(event: Event) {
+  event.preventDefault()
+  emit('save', {
+    name: name.value,
+    species: species.value,
+    adopted: adopted.value,
+  })
+}</code></pre>
+        <p>The parent receives that object as the <code class="inline">data</code> parameter in <code class="inline">savePet(data)</code>. It serializes the object with <code class="inline">JSON.stringify(data)</code> and passes that string as the fetch body. For a new pet, the method is POST to <code class="inline">/pets</code>; for an existing pet it is PATCH to <code class="inline">/pets/:id</code>. The shared request helper sets <code class="inline">Content-Type: application/json</code> so Express can parse the JSON. The browser checks are useful for quick feedback, but the API's Zod schema must still validate the request because clients can bypass browser forms.</p>
+
+        <h3>Step 6: Create the pets page and connect PetForm</h3><p>Create <code class="inline">src/views/PetsView.vue</code>. This page owns the array of pets, the loading and error states, and whether the form is closed, adding, or editing. Start with the reactive state:</p>
+        <pre><code>const pets = ref&lt;Pet[]&gt;([])
+const loading = ref(true)
+const error = ref('')
+const editing = ref&lt;Pet | 'new' | null&gt;(null)
+const saving = ref(false)
+
+async function loadPets() {
+  loading.value = true
+  error.value = ''
+  try {
+    pets.value = await apiRequest&lt;Pet[]&gt;('/pets')
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not load pets.'
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadPets)</code></pre>
+        <p><code class="inline">onMounted</code> runs after Vue creates the page. <code class="inline">try/catch/finally</code> means we show a readable error if the request fails and always remove the loading state. Call this same function after mutations to refresh the list.</p>
+        <p>Write the save handler next. The special string <code class="inline">'new'</code> means POST; a pet object means PATCH. The component sends only editable fields as JSON. If the request succeeds, close the form and reload the list. If it fails, leave the form open and display the error.</p>
+        <pre><code>async function savePet(data: Omit&lt;Pet, 'id'&gt;) {
+  saving.value = true
+  error.value = ''
+  try {
+    if (editing.value === 'new') {
+      await apiRequest&lt;Pet&gt;('/pets', {
+        method: 'POST', body: JSON.stringify(data),
+      })
+    } else if (editing.value) {
+      await apiRequest&lt;Pet&gt;(`/pets/${editing.value.id}`, {
+        method: 'PATCH', body: JSON.stringify(data),
+      })
+    }
+    editing.value = null
+    await loadPets()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not save pet.'
+  } finally {
+    saving.value = false
+  }
+}</code></pre>
+        <p>For delete, confirm before making a destructive request. The API returns status 204 with no body, so ask for <code class="inline">apiRequest&lt;void&gt;</code>. Only remove the pet from the page after the request succeeds.</p>
+        <pre><code>async function deletePet(pet: Pet) {
+  if (!window.confirm(`Delete ${pet.name}?`)) return
+  try {
+    await apiRequest&lt;void&gt;(`/pets/${pet.id}`, { method: 'DELETE' })
+    pets.value = pets.value.filter((item) =&gt; item.id !== pet.id)
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not delete pet.'
+  }
+}</code></pre>
+        <p>In the render function, use conditional expressions for loading, an empty list, errors, and the grid of pet cards. Render a card for each item with <code class="inline">pets.value.map</code> and use <code class="inline">key={pet.id}</code>. Opening Add sets <code class="inline">editing.value = 'new'</code>; opening Edit sets it to that pet. Show the form only when the value is not null:</p>
+        <pre><code>{editing.value !== null &amp;&amp; &lt;PetForm
+  pet={editing.value === 'new' ? undefined : editing.value}
+  saving={saving.value}
+  onSave={savePet}
+  onCancel={() =&gt; editing.value = null}
+/&gt;}</code></pre>
+        <p>This is the parent-child relationship: PetsView owns the API work; PetForm owns the input controls and emits what the parent should do.</p>
+
+        <h3>Step 7: Create the registration and login page</h3><p>Create <code class="inline">src/views/AuthView.vue</code>. The router passes the <code class="inline">mode</code> prop. A computed value makes the conditional labels and fields easier to read. Use refs for each field and for the busy and error states.</p>
+        <pre><code>const props = defineProps&lt;{ mode: 'login' | 'register' }&gt;()
+const isRegister = computed(() =&gt; props.mode === 'register')
+const email = ref('')
+const password = ref('')
+const name = ref('')
+const city = ref('')
+const newsletterSubscribed = ref(false)
+const loading = ref(false)
+const error = ref('')</code></pre>
+        <p>Handle the form submit event. Registration creates a sponsor first, then sends the same email/password to login. Login returns a token; save it and navigate to the profile. If either request fails, store the message in <code class="inline">error</code>. The form can then display it next to the controls.</p>
+        <pre><code>async function submit(event: Event) {
+  event.preventDefault()
+  loading.value = true
+  error.value = ''
+  try {
+    if (isRegister.value) {
+      await apiRequest('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.value,
+          email: email.value,
+          password: password.value,
+          city: city.value,
+          newsletterSubscribed: newsletterSubscribed.value,
+        }),
+      })
+    }
+    const result = await apiRequest&lt;{ token: string }&gt;('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.value, password: password.value }),
+    })
+    saveToken(result.token)
+    await router.push('/profile')
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not sign in.'
+  } finally {
+    loading.value = false
+  }
+}</code></pre>
+        <p>Build the form in JSX. Show name, city and newsletter controls only when <code class="inline">isRegister.value</code> is true. Use a semantic <code class="inline">&lt;form onSubmit={submit}&gt;</code>; this supports keyboard submission. Add <code class="inline">type="email"</code>, <code class="inline">required</code> and <code class="inline">minlength</code> for quick browser feedback, but still display errors returned by the API. Show an error above the form and disable the submit button while the request is being made.</p>
+        <p>For registration, an empty required field prevents the submit handler from running. A malformed email triggers the browser's built-in email message. Password length is checked against the API rule of at least eight trimmed characters by adding <code class="inline">minlength="8"</code>; the API repeats that rule with Zod. Text input handlers copy each DOM value into its matching ref, and the checkbox handler copies <code class="inline">checked</code> into <code class="inline">newsletterSubscribed.value</code>.</p>
+        <pre><code>function render() {
+  return &lt;main&gt;
+    &lt;h1&gt;{isRegister.value ? 'Become a sponsor' : 'Log in'}&lt;/h1&gt;
+    {error.value &amp;&amp; &lt;p role="alert"&gt;{error.value}&lt;/p&gt;}
+    &lt;form onSubmit={submit}&gt;
+      {isRegister.value &amp;&amp; &lt;input required value={name.value}
+        onInput={(e) =&gt; name.value = (e.target as HTMLInputElement).value} /&gt;}
+      &lt;input type="email" required value={email.value}
+        onInput={(e) =&gt; email.value = (e.target as HTMLInputElement).value} /&gt;
+      &lt;input type="password" required value={password.value}
+        minlength={isRegister.value ? 8 : undefined}
+        onInput={(e) =&gt; password.value = (e.target as HTMLInputElement).value} /&gt;
+      {isRegister.value &amp;&amp; &lt;&gt;
+        &lt;input required value={city.value}
+          onInput={(e) =&gt; city.value = (e.target as HTMLInputElement).value} /&gt;
+        &lt;label&gt;&lt;input type="checkbox" checked={newsletterSubscribed.value}
+          onChange={(e) =&gt; newsletterSubscribed.value =
+            (e.target as HTMLInputElement).checked} /&gt;
+          Email me occasional rescue updates&lt;/label&gt;
+      &lt;/&gt;}
+      &lt;button disabled={loading.value}&gt;
+        {loading.value ? 'Please wait…' : 'Continue'}
+      &lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/main&gt;
+}</code></pre>
+        <p>Now trace the request payload. During register, the submit function reads <code class="inline">name.value</code>, <code class="inline">email.value</code>, <code class="inline">password.value</code>, <code class="inline">city.value</code> and <code class="inline">newsletterSubscribed.value</code>. It creates one object with those exact property names and passes <code class="inline">JSON.stringify(object)</code> as the body for <code class="inline">POST /auth/register</code>. After that succeeds, it creates a second object with email and password for <code class="inline">POST /auth/login</code>. Open the browser developer tools Network tab and inspect each request to see the form values arrive as JSON.</p>
+        <div class="callout info"><strong>Browser validation and server validation</strong><p>HTML validation is a convenience for the user. It is not a security boundary, and it does not replace Zod. If the browser submits invalid values through another client, the API still rejects them. Display that response in your form so the user can correct it.</p></div>
+
+        <h3>Step 8: Create the sponsor profile page</h3><p>Create <code class="inline">src/views/ProfileView.vue</code>. The profile route should fetch <code class="inline">GET /sponsors/me</code> when it mounts. Because it is protected, check that a token exists and redirect to login if there is none. The request helper attaches the bearer header.</p>
+        <pre><code>const sponsor = ref&lt;Sponsor | null&gt;(null)
+const loading = ref(true)
+const error = ref('')
+
+async function loadProfile() {
+  if (!getToken()) {
+    await router.replace('/login')
+    return
+  }
+  try {
+    sponsor.value = await apiRequest&lt;Sponsor&gt;('/sponsors/me')
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not load profile.'
+    if (!getToken()) await router.replace('/login')
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(loadProfile)</code></pre>
+        <p>When the user selects Edit, copy the current profile values into form refs. PATCH <code class="inline">/sponsors/me</code> with <code class="inline">name</code>, <code class="inline">email</code>, <code class="inline">city</code>, and <code class="inline">newsletterSubscribed</code>. Use the returned Sponsor object as the new displayed value. On Cancel, restore the values from <code class="inline">sponsor.value</code>. The JSX can switch between a <code class="inline">&lt;dl&gt;</code> for read-only details and a form for editing. Check for loading and error states before showing the profile data.</p>
+        <pre><code>function render() {
+  if (loading.value) return &lt;p&gt;Loading your profile…&lt;/p&gt;
+  if (error.value) return &lt;p role="alert"&gt;{error.value}&lt;/p&gt;
+  if (!sponsor.value) return null
+
+  return &lt;main&gt;
+    &lt;h1&gt;My profile&lt;/h1&gt;
+    {editing.value
+      ? &lt;form onSubmit={saveProfile}&gt;
+          {/* Name, email, city and newsletter controls go here. */}
+          &lt;button disabled={saving.value}&gt;Save profile&lt;/button&gt;
+          &lt;button type="button" onClick={cancel}&gt;Cancel&lt;/button&gt;
+        &lt;/form&gt;
+      : &lt;dl&gt;
+          &lt;dt&gt;Name&lt;/dt&gt;&lt;dd&gt;{sponsor.value.name}&lt;/dd&gt;
+          &lt;dt&gt;Email&lt;/dt&gt;&lt;dd&gt;{sponsor.value.email}&lt;/dd&gt;
+          &lt;dt&gt;City&lt;/dt&gt;&lt;dd&gt;{sponsor.value.sponsorProfile.city}&lt;/dd&gt;
+        &lt;/dl&gt;}
+  &lt;/main&gt;
+}</code></pre>
+
+        <h3>Step 9: Create the admin sponsors page</h3><p>Create <code class="inline">src/views/SponsorsView.vue</code>. This page loads <code class="inline">GET /sponsors</code> into <code class="inline">ref&lt;Sponsor[]&gt;([])</code>, then maps the returned array into table rows. The Admin link is conditional in App.vue, and the router guard protects a manually entered route. Neither is a substitute for the API's <code class="inline">authenticate</code> and <code class="inline">requireAdmin</code> middleware.</p>
+        <p>For deletion, confirm the sponsor and call <code class="inline">DELETE /sponsors/:id</code>. After a 204 response, filter the deleted sponsor out of the array. Keep the row while the request is pending and show an error if the API rejects it.</p>
+        <pre><code>async function deleteSponsor(sponsor: Sponsor) {
+  if (!window.confirm(`Delete ${sponsor.name}'s account?`)) return
+  try {
+    await apiRequest&lt;void&gt;(`/sponsors/${sponsor.id}`, {
+      method: 'DELETE',
+    })
+    sponsors.value = sponsors.value.filter(
+      (item) =&gt; item.id !== sponsor.id,
+    )
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not delete sponsor.'
+  }
+}</code></pre>
+        <p>Render the result as a semantic table. The array's <code class="inline">map</code> call creates one row per sponsor. Include loading, empty and error states just as you did on the pets page.</p>
+        <pre><code>function render() {
+  return &lt;main&gt;
+    &lt;h1&gt;Sponsors&lt;/h1&gt;
+    {error.value &amp;&amp; &lt;p role="alert"&gt;{error.value}&lt;/p&gt;}
+    {loading.value
+      ? &lt;p&gt;Loading sponsors…&lt;/p&gt;
+      : &lt;table&gt;
+          &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Email&lt;/th&gt;&lt;th&gt;City&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+          &lt;tbody&gt;{sponsors.value.map((sponsor) =&gt;
+            &lt;tr key={sponsor.id}&gt;
+              &lt;td&gt;{sponsor.name}&lt;/td&gt;
+              &lt;td&gt;{sponsor.email}&lt;/td&gt;
+              &lt;td&gt;{sponsor.sponsorProfile.city}&lt;/td&gt;
+              &lt;td&gt;&lt;button onClick={() =&gt; deleteSponsor(sponsor)}&gt;Delete&lt;/button&gt;&lt;/td&gt;
+            &lt;/tr&gt;)}
+          &lt;/tbody&gt;
+        &lt;/table&gt;}
+  &lt;/main&gt;
+}</code></pre>
+
+        <h3>Step 10: Improve request errors for people</h3><p>Return to <code class="inline">src/api.ts</code> and improve the initial request helper. First wrap <code class="inline">fetch</code> in try/catch so a stopped API or network failure gets a useful connection message. Then read the response as text and parse JSON only when there is a body. For unsuccessful statuses, clear the local session on 401 and convert the error body to readable form.</p>
+        <p>Zod issue arrays use two property names in this API: <code class="inline">errors</code> in auth and search responses, and <code class="inline">validation</code> in pet and sponsor update responses. Handle both with <code class="inline">body.errors ?? body.validation ?? []</code>. Each issue has a technical message and may have a path. Map a path such as <code class="inline">['newsletterSubscribed']</code> to a label like “Newsletter preference”. A too-short value should be described in ordinary language; an invalid email should ask the user to enter a valid email address.</p>
+        <pre><code>const issues = body.errors ?? body.validation ?? []
+if (issues.length) {
+  return issues.map((issue) =&gt; {
+    const field = fieldLabel(issue.path)
+    if (issue.message.toLowerCase().includes('invalid email')) {
+      return 'Enter a valid email address.'
+    }
+    if (issue.message.toLowerCase().includes('too small')) {
+      return `${field} is too short. Please check the value.`
+    }
+    return `${field}: ${issue.message}`
+  })
+}</code></pre>
+        <p>Components should catch the Error thrown by <code class="inline">apiRequest</code> and put its message into reactive error state. Display it with <code class="inline">role="alert"</code> so assistive technology announces it. Use <code class="inline">role="status"</code> for success messages. Keep a loading flag and reset it in <code class="inline">finally</code> so a failed request does not leave the button disabled.</p>
+
+        <h3>Step 11: Complete and review the application</h3><ul>
+          <li>Start the API and front end in separate terminals.</li>
+          <li>Open the pets route and confirm the loading, empty and populated states.</li>
+          <li>Create, edit and delete a pet; try submitting invalid values.</li>
+          <li>Register a sponsor, sign in, view the profile, update it and sign out.</li>
+          <li>Sign in as an admin and list/delete a test sponsor. Confirm a sponsor cannot open the admin route and the API rejects direct unauthorized requests.</li>
+          <li>Run <code class="inline">npm run lint</code> and <code class="inline">npm run build</code>.</li>
+        </ul>
+        <div class="checkpoint"><strong>Build-along checkpoint</strong><p>You should now be able to explain the route table, the purpose of each component, the props/events between PetsView and PetForm, how the API client builds requests, and how an API error travels from Express back to an alert in the page.</p></div>
+      </section>
+
+      <section class="chapter" id="resources"><h2>Additional resources</h2><ul>
+        <li><a href="https://vuejs.org/guide/introduction.html">Vue.js Guide: Introduction</a></li><li><a href="https://vuejs.org/guide/scaling-up/tooling.html">Vue.js Guide: Tooling</a></li><li><a href="https://vuejs.org/guide/scaling-up/routing.html">Vue.js Guide: Routing</a></li><li><a href="https://vuejs.org/guide/scaling-up/state-management.html">Vue.js Guide: State Management</a></li><li><a href="https://router.vuejs.org/">Vue Router documentation</a></li><li><a href="https://tailwindcss.com/docs">Tailwind CSS documentation</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch">MDN: Using the Fetch API</a></li><li><a href="https://www.typescriptlang.org/docs/">TypeScript documentation</a></li><li><a href="https://vite.dev/guide/">Vite documentation</a></li>
+      </ul><p class="muted">If you need help with code or understanding the theory, please ask your tutor. If you think that there is a mistake in this document, please let your tutor know.</p></section>
+    </main>
+  </div>
+</body>
+</html>
